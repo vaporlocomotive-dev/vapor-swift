@@ -64,10 +64,10 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-metrics.git", from: "2.5.0"),
 
         // Swift tracing API
-        .package(url: "https://github.com/apple/swift-distributed-tracing.git", .upToNextMinor(from: "1.5.0")),
+        .package(url: "https://github.com/apple/swift-distributed-tracing.git", from: "1.7.2"),
 
         // Swift service context
-        .package(url: "https://github.com/apple/swift-service-context.git", from: "1.0.0"),
+        .package(url: "https://github.com/apple/swift-service-context.git", from: "1.5.1"),
 
         // Common algorithms
         .package(url: "https://github.com/apple/swift-algorithms.git", from: "1.0.0"),
@@ -96,7 +96,7 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-certificates.git", from: "1.21.0"),
 
         // Work with certificate encoding schemes
-        .package(url: "https://github.com/apple/swift-asn1.git", from: "1.0.0"),
+        .package(url: "https://github.com/apple/swift-asn1.git", from: "1.3.1"),
 
         // Idiomatic Swift interfaces to system calls and low-level types
         .package(url: "https://github.com/apple/swift-system.git", from: "1.8.0"),
