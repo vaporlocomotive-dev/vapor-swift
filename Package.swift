@@ -96,7 +96,7 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-certificates.git", from: "1.21.0"),
 
         // Work with certificate encoding schemes
-        .package(url: "https://github.com/apple/swift-asn1.git", from: "1.0.0"),
+        .package(url: "https://github.com/apple/swift-asn1.git", from: "1.3.1"),
 
         // Idiomatic Swift interfaces to system calls and low-level types
         .package(url: "https://github.com/apple/swift-system.git", from: "1.8.0"),
