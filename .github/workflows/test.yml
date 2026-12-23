@@ -6,6 +6,8 @@ on:
   pull_request: { types: [opened, reopened, synchronize, ready_for_review] }
   push: { branches: [main, vapor5] }
 
+permissions: {}
+
 jobs:
   test-providers:
     name: test-providers (${{ matrix.provider }})
@@ -36,14 +38,16 @@ jobs:
     services: ${{ matrix.services || fromJSON('{}') }}
     steps:
       - name: Check out Vapor
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: vapor
+          persist-credentials: false
       - name: Check out provider
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ matrix.provider }}
           path: provider
+          persist-credentials: false
       - name: Use local Vapor
         run: swift package --package-path ./provider edit vapor --path "$GITHUB_WORKSPACE/vapor"
       - name: Run tests
@@ -53,7 +57,7 @@ jobs:
   unit-tests:
     permissions:
       contents: read
-    uses: vapor/ci/.github/workflows/run-unit-tests.yml@86063c56edafba6c24009fca0db54a6a3bad4ea3 # main
+    uses: vapor/ci/.github/workflows/run-unit-tests.yml@c668c06c8b43e5f72bab3fdddfc05367d332d6d3 # main
     with:
       with_release_mode_testing: true
       with_tsan: false
@@ -74,7 +78,9 @@ jobs:
     container: swift:noble
     steps:
       - name: Check out Vapor
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Run tests with traits disabled
         run: swift test --disable-default-traits
 
@@ -96,7 +102,9 @@ jobs:
       options: --cpuset-cpus=0-1 --memory=8g --memory-swap=8g
     steps:
       - name: Check out Vapor
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Build release benchmarks and smoke-test all fixtures
         run: |
           BENCHMARK_SMOKE=1 NIO_SINGLETON_GROUP_LOOP_COUNT=2 NIO_SINGLETON_BLOCKING_POOL_THREAD_COUNT=2 \
@@ -111,7 +119,9 @@ jobs:
     container: swift:noble
     steps:
       - name: Check out Vapor
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Just build for now to make sure it actually compiles
       - name: Build the performance harness
         run: swift build --package-path Performance
@@ -120,11 +130,11 @@ jobs:
     permissions:
       contents: write
     if: ${{ github.event_name == 'push' }}
-    uses: vapor/ci/.github/workflows/submit-deps.yml@86063c56edafba6c24009fca0db54a6a3bad4ea3 # main
+    uses: vapor/ci/.github/workflows/submit-deps.yml@c668c06c8b43e5f72bab3fdddfc05367d332d6d3 # main
     secrets: inherit
 
   foundation-linking:
-    uses: vapor/ci/.github/workflows/check-foundation-linking.yml@86063c56edafba6c24009fca0db54a6a3bad4ea3 # main
+    uses: vapor/ci/.github/workflows/check-foundation-linking.yml@c668c06c8b43e5f72bab3fdddfc05367d332d6d3 # main
     permissions:
       contents: read
     with:

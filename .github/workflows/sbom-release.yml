@@ -18,9 +18,10 @@ jobs:
     container: swift:6.4-resolute
     steps:
       - name: Check out release
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.release.tag_name }}
+          persist-credentials: false
 
       - name: Generate SBOMs
         run: |
@@ -29,7 +30,7 @@ jobs:
           swift build --sbom-spec spdx --sbom-output-dir security/sboms
 
       - name: Attach SBOMs to release
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           tag_name: ${{ github.event.release.tag_name }}
           files: |
