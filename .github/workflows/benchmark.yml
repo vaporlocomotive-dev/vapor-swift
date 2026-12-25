@@ -13,12 +13,13 @@ on:
   push:
     branches: [main]
 
-permissions:
-  contents: read
-  id-token: write
+permissions: {}
 
 jobs:
   benchmark:
+    permissions:
+      contents: read
+      id-token: write
     uses: vapor/ci/.github/workflows/run-benchmark.yml@c668c06c8b43e5f72bab3fdddfc05367d332d6d3 # main
     with:
       sha: ${{ inputs.sha }}
