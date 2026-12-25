@@ -61,14 +61,55 @@ jobs:
     with:
       with_release_mode_testing: true
       with_tsan: false
-      with_musl: true
+      with_musl: false
       with_android: false
-      extra_musl_flags: --target Vapor
+      extra_musl_flags: ""
       ios_xcodebuild_action: ""
       ios_scheme_name: Vapor
       with_linting: true
       enable_all_traits: true
     secrets: inherit
+
+  musl:
+    if: ${{ !(github.event.pull_request.draft || false) }}
+    runs-on: ubuntu-24.04
+    container: swift:resolute
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install linux dependencies
+        run: apt-get update && apt-get install -y curl jq
+      - name: Install SDK
+        shell: bash
+        run: |
+          version_num="$(swiftc --version | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1)"
+          if [[ -z "${version_num/???/}" ]]; then
+            version_num="${version_num}.0"
+          fi
+          tag="swift-${version_num}-RELEASE"
+          sdk_info="$(curl -fsSL --retry 3 --retry-delay 2 https://www.swift.org/api/v1/install/releases.json | jq -r --arg tag "$tag" '.[] | select(.tag == $tag).platforms[] | select(.platform == "static-sdk") | [.version, .checksum] | @tsv')"
+          version="$(echo "$sdk_info" | cut -f1)"
+          checksum="$(echo "$sdk_info" | cut -f2)"
+          if [[ -z "$version" || -z "$checksum" ]]; then
+            echo "Failed to resolve static-sdk version or checksum for ${tag}" >&2
+            exit 1
+          fi
+          tag_lower="$(echo "$tag" | tr '[:upper:]' '[:lower:]')"
+          archive_name="${tag}_static-linux-${version}.artifactbundle.tar.gz"
+          sdk_url="https://download.swift.org/${tag_lower}/static-sdk/${tag}/${archive_name}"
+          tmpdir="$(mktemp -d "${RUNNER_TEMP:-/tmp}/swift-static-sdk.XXXXXX")"
+          trap 'rm -rf "$tmpdir"' EXIT
+          archive="${tmpdir}/${archive_name}"
+          # Download with curl before installing to avoid SwiftPM 6.4.4 FoundationNetworking libcurl abort (exit 134).
+          curl -fsSL --retry 3 --retry-delay 2 -o "$archive" "$sdk_url"
+          swift sdk install "$archive" --checksum "$checksum"
+      - name: Build
+        run: swift build --swift-sdk x86_64-swift-linux-musl --explicit-target-dependency-import-check error -Xswiftc -require-explicit-sendable --target Vapor --enable-all-traits
 
   package-traits:
     runs-on: ubuntu-latest
